@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Você ❤️</title>
+
+<style>
+body {
+  margin: 0;
+  background: #000;
+  color: #fff;
+  font-family: 'Georgia', serif;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #1a0a0c 0%, #000 80%);
+  z-index: -1;
+}
+
+.container {
+  width: 90%;
+  max-width: 900px;
+  text-align: center;
+  z-index: 10;
+}
+
+#titulo {
+  font-size: 32px;
+  margin-bottom: 30px;
+  transition: all .8s ease;
+  color: #ff4d6d;
+  text-shadow: 0 0 15px rgba(255, 77, 109, 0.5);
+}
+
+#titulo.hide {
+  opacity: 0;
+  transform: translateY(-20px);
+  display: none;
+}
+
+.frase {
+  font-size: 28px;
+  line-height: 1.6;
+  min-height: 120px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.highlight {
+  color: #ff4d6d;
+  text-shadow: 0 0 12px rgba(255, 77, 109, 0.6);
+  animation: fadeIn 0.5s forwards;
+}
+
+/* Frase Final Fixa */
+.love-of-life {
+  font-size: 45px !important;
+  color: #fff;
+  text-shadow: 0 0 25px #ff4d6d, 0 0 50px #ff4d6d;
+  font-weight: bold;
+  animation: pulseLove 1.5s infinite alternate;
+}
+
+@keyframes pulseLove {
+  from { transform: scale(1); text-shadow: 0 0 20px #ff4d6d; }
+  to { transform: scale(1.08); text-shadow: 0 0 40px #ff4d6d, 0 0 15px #fff; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#startBtn {
+  padding: 15px 40px;
+  font-size: 18px;
+  border: none;
+  border-radius: 30px;
+  background: #ff4d6d;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(255, 77, 109, 0.5);
+}
+
+.elogio {
+  position: absolute;
+  padding: 8px 15px;
+  background: rgba(255, 77, 109, 0.15);
+  border: 1px solid rgba(255, 77, 109, 0.5);
+  border-radius: 20px;
+  color: #fff;
+  font-size: 14px;
+  animation: flutuar 4s linear forwards;
+}
+
+@keyframes flutuar {
+  0% { transform: translateY(100vh); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-100vh); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <div id="titulo">PARA A MULHER DA MINHA VIDA ❤️</div>
+  <div id="texto" class="frase"></div>
+  <button id="startBtn">▶ Começar</button>
+</div>
+
+<audio id="musica" preload="auto">
+  <source src="mirror.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const audio = document.getElementById("musica");
+const textoContainer = document.getElementById("texto");
+const btn = document.getElementById("startBtn");
+const titulo = document.getElementById("titulo");
+
+let fraseAtual = -1;
+let digitTimer = null;
+let intervaloElogios = null;
+
+const elogiosLista = ["Maravilhosa", "Princesa", "Meu Porto Seguro", "Inteligente", "Guerreira", "Dona do meu sorriso", "Perfeita", "Minha base", "Cheirosa", "Incrível", "Minha Vida", "Única", "Radiante", "Dengosa"];
+
+const frases = [
+  { tempo: 0.30, texto: "Mesmo quando eu pareço distante…" },
+  { tempo: 3.50, texto: "…meu coração continua perto de você." },
+  { tempo: 7.00, texto: "Você é o reflexo mais lindo da minha vida." },
+  { tempo: 10.50, texto: "Cada batida da música me lembra nós dois." },
+  { tempo: 14.00, texto: "Se eu me perco…" },
+  { tempo: 16.50, texto: "…é porque me encontrei em você." },
+  { tempo: 20.00, texto: "Te amar é a coisa mais fácil que já fiz." },
+  { tempo: 23.50, texto: "Porque você é minha melhor escolha." },
+  { tempo: 27.00, texto: "Mesmo em silêncio…" },
+  { tempo: 30.50, texto: "Meu coração grita seu nome." },
+  { tempo: 34.00, texto: "Você é meu espelho." },
+  { tempo: 37.50, texto: "Meu lugar seguro." },
+  { tempo: 41.00, texto: "Meu pensamento mais bonito." },
+  { tempo: 44.50, texto: "E se o mundo apagar…" },
+  { tempo: 48.00, texto: "Eu ainda vou te enxergar." },
+  { tempo: 55.00, texto: "Você me puxa com a mesma força invisível que o magnetismo da Terra guia o ponteiro da bússola para o Norte — não importa onde eu esteja, meu coração sempre encontra o caminho de volta para você. 💙✨" },
+  { tempo: 70.0, texto: "Se existem milhares de galáxias e infinitos planetas, pouco importa… porque sem nunca ter ido à Lua, eu já sei: sou o homem mais sortudo do mundo por ter você. 🌙❤️" },
+  { tempo: 85.0, texto: "Relógio mede tempo. Você define meu rumo." },
+  { tempo: 90.0, texto: " Eu te amo mais do que consigo escrever… e olha que eu tentei bastante aqui ❤️." },
+  { tempo: 95.0, texto: "EU ARDO DE AMOR POR VOCÊ 🔥" },
+  { tempo: 100.0, texto: "JÁ DEUS, EU, VOCÊ E NOSSO FILHO PRA SEMPRE MEU AMOR ❤️" },
+  // REFRÃO FINAL (MIRROR)
+  { tempo: 152.0, texto: "Você é, você é o amor da minha vida. ❤️" }
+];
+
+btn.addEventListener("click", () => {
+  audio.play().then(() => {
+    btn.style.display = "none";
+    titulo.classList.add("hide");
+    iniciarSincronizacao();
+  });
+});
+
+function iniciarSincronizacao() {
+  const checkTime = setInterval(() => {
+    const tempoAtual = audio.currentTime;
+    
+    // Ativa elogios entre a declaração e o refrão
+    if (tempoAtual >= 105 && tempoAtual < 151 && !intervaloElogios) {
+      soltarElogios();
+    }
+
+    // Para elogios para a frase final
+    if (tempoAtual >= 151) {
+      pararElogios();
+    }
+
+    if (fraseAtual < frases.length - 1 && tempoAtual >= frases[fraseAtual + 1].tempo) {
+      fraseAtual++;
+      const ehUltima = (fraseAtual === frases.length - 1);
+      mostrarFrase(frases[fraseAtual].texto, ehUltima);
+    }
+
+    if (audio.ended) clearInterval(checkTime);
+  }, 100);
+}
+
+function mostrarFrase(frase, ultima) {
+  if (digitTimer) clearInterval(digitTimer);
+  textoContainer.innerHTML = "";
+  
+  if (ultima) {
+    textoContainer.innerHTML = `<div class="love-of-life">${frase}</div>`;
+    return; // Não limpa mais, fica fixa.
+  }
+
+  const palavras = frase.split(" ");
+  let i = 0;
+  digitTimer = setInterval(() => {
+    if (i < palavras.length) {
+      const span = document.createElement("span");
+      span.classList.add("highlight");
+      span.innerText = palavras[i] + " ";
+      textoContainer.appendChild(span);
+      i++;
+    } else {
+      clearInterval(digitTimer);
+    }
+  }, 250);
+}
+
+function soltarElogios() {
+  intervaloElogios = setInterval(() => {
+    const elogio = document.createElement("div");
+    elogio.className = "elogio";
+    elogio.innerText = elogiosLista[Math.floor(Math.random() * elogiosLista.length)];
+    elogio.style.left = Math.random() * 85 + "vw";
+    document.body.appendChild(elogio);
+    setTimeout(() => elogio.remove(), 4000);
+  }, 400);
+}
+
+function pararElogios() {
+  if (intervaloElogios) {
+    clearInterval(intervaloElogios);
+    intervaloElogios = null;
+    document.querySelectorAll('.elogio').forEach(el => el.remove());
+  }
+}
+</script>
+
+</body>
+</html>
